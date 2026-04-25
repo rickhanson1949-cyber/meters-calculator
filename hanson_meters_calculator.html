@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hanson Meters Field Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Source+Sans+3:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #f4f1eb;
+    color: #1a1a1a;
+    padding: 24px 16px 40px;
+    min-height: 100vh;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #c8411a;
+  }
+
+  .header-eyebrow {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #c8411a;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #1a1a1a;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .header h1 span {
+    color: #c8411a;
+  }
+
+  .shared-card {
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .shared-card .card-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c8411a;
+    margin-bottom: 12px;
+  }
+
+  .shared-card label {
+    font-size: 13px;
+    color: #aaa;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .shared-card .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .shared-card input {
+    flex: 1;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 5px;
+    color: #fff;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .shared-card input:focus { border-color: #c8411a; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid #c8411a;
+    border-radius: 5px;
+    color: #c8411a;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .reset-btn:hover { background: #c8411a; color: #fff; }
+
+  .hint {
+    font-size: 11px;
+    color: #666;
+    margin-top: 6px;
+  }
+
+  .calc-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .calc-card .card-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a1a1a;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-num {
+    background: #c8411a;
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .field-group { margin-bottom: 14px; }
+
+  .field-group label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    padding: 9px 12px;
+    color: #1a1a1a;
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: auto;
+  }
+
+  .field-group input:focus,
+  .field-group select:focus {
+    border-color: #c8411a;
+    background: #fff;
+  }
+
+  .result-panel {
+    background: #1a1a1a;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-panel .result-label {
+    font-size: 12px;
+    color: #aaa;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .result-panel .result-value {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  .result-panel .result-value.active { color: #f07050; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+
+  .footer-note a {
+    color: #c8411a;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Hanson Meters</div>
+  <h1>Field <span>Calculator</span></h1>
+</div>
+
+<div class="shared-card">
+  <div class="card-label">Shared Settings</div>
+  <label>Atmospheric pressure (psia)</label>
+  <div class="input-row">
+    <input type="number" id="atm" value="13.2" step="0.01" min="10" max="15" oninput="calcAll()" placeholder="13.2" />
+    <button class="reset-btn" onclick="document.getElementById('atm').value=13.2; calcAll();">Reset to 13.2</button>
+  </div>
+  <div class="hint">Used by both calculators. Pressure base fixed at 14.73 psia.</div>
+</div>
+
+<div class="calc-card">
+  <div class="card-title">
+    <span class="card-num">1</span>
+    Flow Rate Test
+  </div>
+
+  <div class="field-group">
+    <label>Gauge pressure (psi)</label>
+    <input type="number" id="gauge1" step="0.01" min="0" placeholder="Enter gauge pressure" oninput="calcAll()" />
+  </div>
+
+  <div class="field-group">
+    <label>Seconds to flow 10 ft³</label>
+    <input type="number" id="seconds" step="0.1" min="0.1" placeholder="Enter seconds" oninput="calcAll()" />
+  </div>
+
+  <div class="result-panel">
+    <div>
+      <div class="result-label">Flow Rate</div>
+      <div style="font-size:10px; color:#555; margin-top:2px;">MSCF / day</div>
+    </div>
+    <div class="result-value" id="flowResult">—</div>
+  </div>
+</div>
+
+<div class="calc-card">
+  <div class="card-title">
+    <span class="card-num">2</span>
+    Max Allowable Flow — Rotary Meter
+  </div>
+
+  <div class="field-group">
+    <label>Meter model</label>
+    <select id="meterSelect" onchange="onMeterSelect()">
+      <option value="">— Select a Roots meter —</option>
+      <option value="800">Roots 11C — 800 CFH</option>
+      <option value="1000">Roots 1M — 1,000 CFH</option>
+      <option value="2000">Roots 2M — 2,000 CFH</option>
+      <option value="3000">Roots 3M — 3,000 CFH</option>
+      <option value="5000">Roots 5M — 5,000 CFH</option>
+      <option value="8000">Roots 8M — 8,000 CFH</option>
+      <option value="11000">Roots 11M — 11,000 CFH</option>
+      <option value="16000">Roots 16M — 16,000 CFH</option>
+      <option value="custom">Custom CFH rating…</option>
+    </select>
+  </div>
+
+  <div class="field-group" id="customCFHRow" style="display:none;">
+    <label>Custom CFH rating</label>
+    <input type="number" id="customCFH" step="1" min="1" placeholder="Enter CFH rating" oninput="calcAll()" />
+  </div>
+
+  <div class="field-group">
+    <label>Gauge pressure (psi)</label>
+    <input type="number" id="gauge2" step="0.01" min="0" placeholder="Enter gauge pressure" oninput="calcAll()" />
+  </div>
+
+  <div class="result-panel">
+    <div>
+      <div class="result-label">Max Allowable Flow</div>
+      <div style="font-size:10px; color:#555; margin-top:2px;">MSCF / day</div>
+    </div>
+    <div class="result-value" id="maxResult">—</div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Pressure base: 14.73 psia &nbsp;|&nbsp; Test volume: 10 ft³<br/>
+  <a href="https://www.hansonmeters.com" target="_blank">hansonmeters.com</a>
+</div>
+
+<script>
+  const PRESSURE_BASE = 14.73;
+
+  function getPressureFactor(gauge, atm) {
+    return (parseFloat(gauge) + parseFloat(atm)) / PRESSURE_BASE;
+  }
+
+  function onMeterSelect() {
+    const sel = document.getElementById('meterSelect').value;
+    document.getElementById('customCFHRow').style.display = sel === 'custom' ? 'block' : 'none';
+    calcAll();
+  }
+
+  function calcAll() {
+    const atm = parseFloat(document.getElementById('atm').value);
+
+    const gauge1 = parseFloat(document.getElementById('gauge1').value);
+    const secs = parseFloat(document.getElementById('seconds').value);
+    const flowEl = document.getElementById('flowResult');
+
+    if (!isNaN(gauge1) && !isNaN(secs) && secs > 0 && !isNaN(atm)) {
+      const pf = getPressureFactor(gauge1, atm);
+      const flow = pf * 10 / secs * 60 * 60 * 24 / 1000;
+      flowEl.textContent = flow.toFixed(4);
+      flowEl.classList.add('active');
+    } else {
+      flowEl.textContent = '—';
+      flowEl.classList.remove('active');
+    }
+
+    const gauge2 = parseFloat(document.getElementById('gauge2').value);
+    const meterSel = document.getElementById('meterSelect').value;
+    let cfh = meterSel === 'custom'
+      ? parseFloat(document.getElementById('customCFH').value)
+      : parseFloat(meterSel);
+    const maxEl = document.getElementById('maxResult');
+
+    if (!isNaN(gauge2) && !isNaN(cfh) && cfh > 0 && !isNaN(atm)) {
+      const pf2 = getPressureFactor(gauge2, atm);
+      const maxFlow = cfh * pf2 * 24 / 1000;
+      maxEl.textContent = maxFlow.toFixed(4);
+      maxEl.classList.add('active');
+    } else {
+      maxEl.textContent = '—';
+      maxEl.classList.remove('active');
+    }
+  }
+</script>
+</body>
+</html>
